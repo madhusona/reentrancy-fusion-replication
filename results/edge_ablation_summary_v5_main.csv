@@ -1,0 +1,5 @@
+model,graph,folds,auroc_cfg,auroc_variant,f1_cfg,f1_variant,mean_abs_prob_change,max_abs_prob_change,decisions_changed_total,auroc_delta,p_NB
+GAT_Full,no_edges,50,0.9276,0.9276,0.8235,0.8235,0.0,0.0,0,0.0,1.0
+GAT_Full,rewired,50,0.9276,0.9276,0.8235,0.8235,0.0,0.0,0,0.0,1.0
+GCN_Full,no_edges,50,0.9183,0.918,0.8223,0.8214,0.0128,0.0434,18,-0.0003,0.8645
+GCN_Full,rewired,50,0.9183,0.9186,0.8223,0.8232,0.0036,0.025,3,0.0002,0.8971
