@@ -1,16 +1,22 @@
-# Replication package (version 1.1)
+# Replication package (version 1.2)
 
-**Does Multi-Embedding Fusion Help? A Controlled Study of Learned Embeddings and an Expert Pattern Feature for Bytecode-Level Reentrancy Detection**
+**Multi-Embedding Fusion for Bytecode-Level Reentrancy Detection: A Controlled Study of Learned Embeddings, an Expert Pattern Feature and Its External Validity**
 
 This package contains the code, the precomputed embeddings and all results reported in the paper. Every table and figure in Section 6 and Appendix A can be checked against the files in `results/` without rerunning anything, and the whole study can be reproduced with the notebook.
 
-**Changes from version 1.0.** Version 1.1 follows a second round of internal review:
+**Changes from version 1.1.** Version 1.2 adds an external test of the reentrancy-pattern flag on an independent, manually labelled corpus with safe and vulnerable contracts, the Consolidated Ground Truth (CGT; Section 6.7 of the paper):
+- `scripts/external_flag_test.py` applies the paper's flag, copied verbatim from Stage 3 of the notebook, to CGT and to Messi-Q;
+- its outputs are in `results/external_flag/`.
+
+The notebook, embeddings and all other results are unchanged from version 1.1.
+
+**Changes from version 1.0.** Version 1.1 followed a second round of internal review:
 - the validation split inside each fold is group-aware;
 - PCA is fitted inside each fold;
 - a CodeBERT-only and a Combined + flag configuration were added, and "Bytecode" was renamed **Base**;
 - the MLP baseline works on one vector per contract;
 - an edge ablation was added;
-- 21 comparisons were fixed in advance, with p-values under two Nadeau–Bengio ratios;
+- 21 comparisons were defined in the analysis code before the final run, with p-values under two Nadeau–Bengio ratios;
 - the whole study is repeated on a deduplicated set;
 - library versions and input checksums are recorded.
 
@@ -35,6 +41,11 @@ This package contains the code, the precomputed embeddings and all results repor
 | `environment/input_checksums.csv` | SHA-256 of every input file (labels, names, embeddings, 273 bytecode and 273 CFG files) | Checking that the same data is used |
 | `scripts/make_embeddings.py` | Regenerates the three embedding files | Section 5.2 |
 | `scripts/fig1.py`, `scripts/fig23.py` | Plotting scripts for Fig. 1 and Figs. 2–3 (`fig23.py` reads `results/cv_folds_v5_main.csv`) | Figs. 1–3 |
+| `scripts/external_flag_test.py` | External test of the flag on CGT (needs only numpy and pandas; runs in under a minute) | Section 6.7, Table 7 |
+| `results/external_flag/external_flag_metrics.csv` | Recall, false-positive rate, precision (Wilson 95% CIs), balanced accuracy and MCC (stratified bootstrap 95% CI) of the flag on Messi-Q, on CGT and in every sensitivity analysis | Table 7, Section 6.7 |
+| `results/external_flag/external_flag_contracts.csv` | One row per distinct CGT reentrancy contract: labels of each source, agreed label (−1 = sources disagree), flag on creation and runtime bytecode, compiler version from the pragma, metadata format, size, overlap with Messi-Q | Section 6.7 |
+| `results/external_flag/messiq_flag_contracts.csv` | The same per-contract fields for the 273 Messi-Q contracts | Section 6.7 |
+| `results/external_flag/flag_rate_by_size.csv`, `flag_rate_with_call.csv`, `compiler_versions.csv` | Why the flag behaves differently on the two corpora: flag rate by contract size and among contracts with an external call; compiler versions | Section 6.7, Section 7 |
 
 ## Data that is not included
 
@@ -71,9 +82,17 @@ Within cross-validation, the notebook reduces both CodeBERT views from 768 to 12
    - Stage 12 writes the summaries and comparison tables.
    - Stage 15 writes Figs. 4–6.
 4. **Figures 2–3.** Run `python scripts/fig23.py results/cv_folds_v5_main.csv <output folder>`.
+5. **External test of the flag (Section 6.7).** This needs no GPU, no CodeBERT and no notebook:
+   ```
+   git clone https://github.com/gsalzer/cgt.git
+   git -C cgt checkout f8cd72cf7fbbfebc809c454667eee271706a4b2b
+   python scripts/external_flag_test.py --cgt cgt --messiq <Resource 2>/reentrancy \
+       --dedup data/dedup_subset.csv --out results/external_flag
+   ```
+   `<Resource 2>/reentrancy` is the Messi-Q folder that contains `final_reentrancy_name_fixed.txt`, `final_reentrancy_label_fixed.txt`, `bytecode/` and `sourcecode/`. The flag is a fixed rule, so the outputs are identical on every machine. The script uses CGT's 2,428 reentrancy (SWC-107) assessments; contracts whose sources disagree are excluded from the main analysis and handled in the sensitivity rows.
 
 All randomness is seeded (`SEED = 42`; each cross-validation repetition uses its own seed). Training is not bit-for-bit reproducible across hardware and library versions, so a rerun gives slightly different per-fold values. This is one reason the paper reports repeated cross-validation instead of a single split (Section 6.4).
 
 ## Licence
 
-The code (notebook and scripts) is released under the MIT licence (see `LICENSE`). The results and embeddings are released under CC BY 4.0. The Messi-Q and SmartBugs datasets remain under their original licences.
+The code (notebook and scripts) is released under the MIT licence (see `LICENSE`). The results and embeddings are released under CC BY 4.0. The Messi-Q, SmartBugs and CGT datasets remain under their original licences. CGT is not redistributed here; it is available at https://github.com/gsalzer/cgt (di Angelo and Salzer, FC 2023 Workshops, https://doi.org/10.1007/978-3-031-48806-1_28).
